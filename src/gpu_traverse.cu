@@ -442,18 +442,18 @@ CUDA_GLOBAL void shell_segments_entry(
         float exit_t = he.hit ? he.t : no_exit_t;
         glm::vec3 exit_p = seg::axpy(enter, d, exit_t);
 
-        HitResult hi = seg::trace(enter, d, inner, false, true, true);
-        glm::vec3 inner_p = seg::axpy(enter, d, hi.t);
+        //HitResult hi = seg::trace(enter, d, inner, false, true, true);
+        //glm::vec3 inner_p = seg::axpy(enter, d, hi.t);
 
         HitResult hf = seg::trace(x_prev, d, fine, false, true, true);
         apply_material_color(hf, fine, fine_texture_views, fine_materials, fine_n_textures);
 
         bool gt = hf.hit && (hf.t - x_outer_enter_t < exit_t);
-        bool inner_apply = hi.hit && (hi.t < exit_t);
+        //bool inner_apply = hi.hit && (hi.t < exit_t);
 
         float *r = o_records + ((size_t)k * n_rays + i) * SEG_REC_FLOATS;
-        seg::put3(r, 0, enter);
-        seg::put3(r, 3, inner_apply ? inner_p : exit_p);
+        seg::put3(r, 0, seg::axpy(enter, d, -0.5f));
+        seg::put3(r, 3, seg::axpy(enter, d, 0.5f));
         seg::put3(r, 6, d);
         seg::put3(r, 9, enter_normal);
         seg::put3(r, 12, hf.hit ? hf.normal : glm::vec3(0.0f));
